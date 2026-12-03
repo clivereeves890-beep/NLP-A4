@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/test_2_1_*/
+data/.legacy-test-temp/
+~$*.docx

@@ -1,0 +1,161 @@
+[
+  {
+    "id": "Q01",
+    "question": "公司一共有几个部门？",
+    "reference_sql": "SELECT COUNT(*) FROM departments",
+    "expected_rows": [
+      [
+        5
+      ]
+    ]
+  },
+  {
+    "id": "Q02",
+    "question": "按员工编号升序列出 2022 年入职的员工姓名和入职日期。",
+    "reference_sql": "SELECT emp_name, hire_date FROM employees WHERE hire_date >= '2022-01-01' AND hire_date < '2023-01-01' ORDER BY emp_id",
+    "expected_rows": [
+      [
+        "赵敏",
+        "2022-10-16"
+      ],
+      [
+        "郑宇",
+        "2022-04-19"
+      ],
+      [
+        "胡军",
+        "2022-10-22"
+      ]
+    ]
+  },
+  {
+    "id": "Q03",
+    "question": "按部门编号升序，列出每个部门的名称和员工人数。",
+    "reference_sql": "SELECT d.dept_name, COUNT(e.emp_id) FROM departments d LEFT JOIN employees e ON e.dept_id = d.dept_id GROUP BY d.dept_id, d.dept_name ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        4
+      ],
+      [
+        "技术部",
+        4
+      ],
+      [
+        "市场部",
+        4
+      ],
+      [
+        "财务部",
+        4
+      ],
+      [
+        "人力资源部",
+        4
+      ]
+    ]
+  },
+  {
+    "id": "Q04",
+    "question": "按部门编号升序，列出各部门名称和部门经理姓名。",
+    "reference_sql": "SELECT d.dept_name, e.emp_name FROM departments d JOIN employees e ON e.emp_id = d.manager_id ORDER BY d.dept_id",
+    "expected_rows": [
+      [
+        "销售部",
+        "陈明"
+      ],
+      [
+        "技术部",
+        "张伟"
+      ],
+      [
+        "市场部",
+        "吴静"
+      ],
+      [
+        "财务部",
+        "郭琳"
+      ],
+      [
+        "人力资源部",
+        "林欣"
+      ]
+    ]
+  },
+  {
+    "id": "Q05",
+    "question": "列出工资最高的 3 名员工的姓名和工资。工资相同时按员工编号升序。",
+    "reference_sql": "SELECT emp_name, salary FROM employees ORDER BY salary DESC, emp_id LIMIT 3",
+    "expected_rows": [
+      [
+        "唐磊",
+        34930
+      ],
+      [
+        "胡军",
+        32950
+      ],
+      [
+        "高悦",
+        32360
+      ]
+    ]
+  },
+  {
+    "id": "Q06",
+    "question": "按季度升序列出各季度的销售总额，保留两位小数。",
+    "reference_sql": "SELECT quarter, ROUND(SUM(sales_amount), 2) FROM sales_performance GROUP BY quarter ORDER BY quarter",
+    "expected_rows": [
+      [
+        "2024Q3",
+        1969000.0
+      ],
+      [
+        "2024Q4",
+        2271000.0
+      ]
+    ]
+  },
+  {
+    "id": "Q07",
+    "question": "2024Q4 客户数最多的是哪位员工？返回姓名和客户数。如并列，选员工编号最小的人。",
+    "reference_sql": "SELECT e.emp_name, s.client_count FROM employees e JOIN sales_performance s ON s.emp_id = e.emp_id WHERE s.quarter = '2024Q4' ORDER BY s.client_count DESC, e.emp_id LIMIT 1",
+    "expected_rows": [
+      [
+        "郑宇",
+        19
+      ]
+    ]
+  },
+  {
+    "id": "Q08",
+    "question": "2024Q4 哪个部门的销售总额最高？返回部门名称和销售总额，金额保留两位小数。如并列，选部门编号最小的部门。",
+    "reference_sql": "SELECT d.dept_name, ROUND(SUM(s.sales_amount), 2) FROM sales_performance s JOIN employees e ON s.emp_id = e.emp_id JOIN departments d ON d.dept_id = e.dept_id WHERE s.quarter = '2024Q4' GROUP BY d.dept_id, d.dept_name ORDER BY SUM(s.sales_amount) DESC, d.dept_id LIMIT 1",
+    "expected_rows": [
+      [
+        "人力资源部",
+        599000.0
+      ]
+    ]
+  },
+  {
+    "id": "Q09",
+    "question": "2024Q4 销售额比本人 2024Q3 至少增加 15000 的员工有多少人？",
+    "reference_sql": "SELECT COUNT(*) FROM sales_performance q4 JOIN sales_performance q3 ON q3.emp_id = q4.emp_id WHERE q4.quarter = '2024Q4' AND q3.quarter = '2024Q3' AND q4.sales_amount - q3.sales_amount >= 15000",
+    "expected_rows": [
+      [
+        10
+      ]
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "2025Q1 有多少条销售记录？",
+    "reference_sql": "SELECT COUNT(*) FROM sales_performance WHERE quarter = '2025Q1'",
+    "expected_rows": [
+      [
+        0
+      ]
+    ]
+  }
+]
