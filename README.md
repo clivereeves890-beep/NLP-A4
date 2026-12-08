@@ -23,7 +23,22 @@
 | `--db "路径"` | 指定 SQLite 文件，默认查找项目自带的 `data/enterprise.db`。 |
 | `--max-turns N` | 限制每个问题的模型调用轮次，默认 5。 |
 | `--trace` | 以 JSON 输出答案、工具反馈和运行统计。 |
+| `--fault` | 选择 `clean`、`timeout_once`、`rate_limit_once`、`invalid_args_once` 或 `timeout_always`。 |
+| `--fault-target-call N` | 设置从 1 开始的触发位置，默认 1。 |
 | `--help` | 查看命令帮助。 |
+
+## 故障注入
+
+```powershell
+.\NLP_A4.ps1 --demo --trace --fault timeout_once
+.\NLP_A4.ps1 --demo --trace --fault invalid_args_once --fault-target-call 2
+python -m unittest discover -s tests -p test_faults.py -v
+```
+
+每次 `MinimalAgent.run()` 创建独立的控制器。评测代码可以向 `MinimalAgent(..., fault_plan=FaultPlan("timeout_once", 1))` 传入固定计划。
+超时和限流按通过参数与只读校验的调用计数；`timeout_always` 从目标位置开始持续触发。非法参数按成功解析 JSON 的 SQL 工具调用计数，将目标调用的参数替换为 `{"sql": 123}`，由执行器分类。
+
+指定故障计划后，`--trace` 的 `faults` 记录是否触发、触发次数、调用位置和 SQL 指纹。每次已解析的工具调用也记录 `proposed_args`、`actual_args` 和 `fault_kind`。
 
 ## 架构
 
