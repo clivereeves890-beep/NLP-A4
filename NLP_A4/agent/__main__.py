@@ -8,6 +8,7 @@ from dataclasses import asdict
 
 from sql_query_executor import SQLQueryExecutor, resolve_db
 
+from .faults import FAULT_KINDS, FaultPlan
 from .loop import MinimalAgent
 from .model import ChatModel, DEMO_QUESTION, DemoModel
 
@@ -42,13 +43,20 @@ def main():
     mode.add_argument("--question", help="通过支持工具调用的模型运行真实问答")
     parser.add_argument("--db", help="SQLite 数据库路径")
     parser.add_argument("--max-turns", type=int, default=5)
+    parser.add_argument("--fault", choices=FAULT_KINDS, help="模拟故障类型")
+    parser.add_argument("--fault-target-call", type=int, default=1, help="从 1 开始的目标调用序号")
     parser.add_argument("--trace", action="store_true", help="输出工具反馈与统计")
     args = parser.parse_args()
+    if args.fault_target_call < 1:
+        parser.error("--fault-target-call must be positive")
+    if args.fault is None and args.fault_target_call != 1:
+        parser.error("--fault-target-call requires --fault")
+    fault_plan = FaultPlan(args.fault, args.fault_target_call) if args.fault is not None else None
 
     db, temporary = resolve_db(args.db)
     try:
         model = DemoModel() if args.demo else ChatModel()
-        agent = MinimalAgent(model, SQLQueryExecutor(db), max_turns=args.max_turns)
+        agent = MinimalAgent(model, SQLQueryExecutor(db), max_turns=args.max_turns, fault_plan=fault_plan)
         if not args.demo and args.question is None:
             return run_interactive(agent, args.trace)
         result = agent.run(DEMO_QUESTION if args.demo else args.question)

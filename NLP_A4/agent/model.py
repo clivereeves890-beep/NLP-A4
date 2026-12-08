@@ -31,10 +31,11 @@ class DemoModel:
     def __call__(self, messages, tools):
         """按预设顺序发起查询，并使用实际查询结果生成答案。"""
         results = [message for message in messages if message["role"] == "tool"]
-        if len(results) >= 2:
+        if results:
             feedback = json.loads(results[-1]["content"])
-            count = feedback["data"]["rows"][0][0]
-            return {"content": f"公司共有 {count} 名员工。"}
+            if feedback["status"] == "ok":
+                count = feedback["data"]["rows"][0][0]
+                return {"content": f"公司共有 {count} 名员工。"}
 
         table = "employee" if not results else "employees"
         return {"tool_calls": [{
